@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin - Commandes</title>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f0f2f5; margin: 0; padding: 0; }
+    .container { max-width: 1000px; margin: 2rem auto; background: #fff; padding: 1.5rem; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    h1 { text-align: center; color: #333; margin-bottom: 1rem; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 0.75rem; border: 1px solid #ddd; text-align: left; }
+    th { background: #007BFF; color: #fff; }
+    tbody tr:nth-child(even) { background: #f9f9f9; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Gestion des Commandes</h1>
+    <table>
+      <thead>
+        <tr><th>ID Produit</th><th>Nom</th><th>Téléphone</th><th>Localisation</th><th>Quantité</th><th>Date/Heure</th></tr>
+      </thead>
+      <tbody id="ordersBody"></tbody>
+    </table>
+  </div>  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+    import { getFirestore, collection, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAC-P6WFH1kqfYQi3PdCWpy4LSUqvtX_vo",
+      authDomain: "mila-vola.firebaseapp.com",
+      projectId: "mila-vola",
+      storageBucket: "mila-vola.firebasestorage.app",
+      messagingSenderId: "690624768352",
+      appId: "1:690624768352:web:668994ef2664c5b99dd605",
+      measurementId: "G-C3FZTKQHFP"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const tbody = document.getElementById('ordersBody');
+
+    const q = query(collection(db, 'orders'), orderBy('timestamp', 'desc'));
+    onSnapshot(q, snapshot => {
+      tbody.innerHTML = '';
+      snapshot.forEach(doc => {
+        const { productId, name, phone, location, quantity, timestamp } = doc.data();
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${productId}</td>
+          <td>${name}</td>
+          <td>${phone}</td>
+          <td>${location}</td>
+          <td>${quantity}</td>
+          <td>${timestamp.toDate().toLocaleString()}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    });
+  </script>
